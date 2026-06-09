@@ -782,21 +782,15 @@ export function MediaCatalog({ initialTorrents, userData }: MediaCatalogProps) {
   // Se o usuário não configurou a API Key do TMDB localmente
   if (!tmdbKey) {
     return (
-      <div className="flex flex-col gap-6">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">
-            Catálogo de Mídia
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Agrupe seus downloads e tenha um visual premium estilo Apple
-            TV/Netflix com posters e capas do TMDB.
-          </p>
-        </div>
-
-        <div className="mx-auto flex w-full max-w-2xl flex-col items-center justify-center gap-5 rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50">
-          <div className="rounded-full bg-amber-500/10 p-4 text-amber-600 dark:text-amber-400">
+      <div className="relative flex flex-col items-center justify-center h-full min-h-[80vh] w-full bg-black overflow-hidden px-6 animate-in fade-in duration-1000">
+        
+        {/* Efeitos de Luz de Fundo */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] md:w-[600px] md:h-[600px] bg-amber-500/20 blur-[120px] rounded-full pointer-events-none" />
+        
+        <div className="relative z-10 flex flex-col items-center text-center max-w-2xl">
+          <div className="mb-8 rounded-full bg-gradient-to-br from-amber-500/20 to-amber-600/5 p-5 ring-1 ring-amber-500/20 shadow-[0_0_60px_-10px_rgba(245,158,11,0.3)]">
             <svg
-              className="h-10 w-10"
+              className="h-12 w-12 text-amber-500"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -809,23 +803,25 @@ export function MediaCatalog({ initialTorrents, userData }: MediaCatalogProps) {
               />
             </svg>
           </div>
-          <div>
-            <h3 className="mb-1.5 text-lg font-bold">
-              Integração do TMDB necessária
-            </h3>
-            <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
-              O catálogo de mídia precisa de uma chave de API do **The Movie
-              Database (TMDB)** para buscar as capas e realizar o agrupamento
-              por título de forma inteligente. A chave é salva apenas localmente
-              no seu navegador.
-            </p>
-          </div>
+          
+          <h2 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4 drop-shadow-lg">
+            A Magia do <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-600">Cinema</span> Começa Aqui
+          </h2>
+          
+          <p className="text-base md:text-lg text-white/60 leading-relaxed mb-10 max-w-lg">
+            Para transformar seus downloads em um catálogo espetacular, o Spark Box precisa de uma conexão com o <strong className="text-white/90">The Movie Database (TMDB)</strong>. Configure sua chave agora para ativar capas, elencos e sinopses dinâmicas.
+          </p>
+          
           <Button
             onClick={() => router.push("/dashboard/personalizacao")}
-            className="rounded-xl px-6 py-2 text-xs font-semibold text-white"
+            className="rounded-full px-8 py-6 text-sm md:text-base font-bold text-black bg-white hover:bg-white/90 hover:scale-105 transition-all shadow-[0_0_40px_-10px_rgba(255,255,255,0.3)]"
           >
-            Configurar Chave do TMDB
+            Configurar Integração TMDB
           </Button>
+          
+          <p className="mt-8 text-[10px] uppercase tracking-widest font-semibold text-white/30">
+            A chave é armazenada com segurança apenas no seu navegador local
+          </p>
         </div>
       </div>
     )
@@ -863,13 +859,13 @@ export function MediaCatalog({ initialTorrents, userData }: MediaCatalogProps) {
       )}
 
       {/* HEADER FIXO / MENU SUPERIOR */}
-      <header className="absolute top-0 w-full flex h-16 shrink-0 items-center justify-between gap-4 px-6 z-50 text-white bg-gradient-to-b from-black/80 to-transparent">
+      <header className="absolute top-0 w-full flex h-16 shrink-0 items-center justify-between gap-2 sm:gap-4 px-4 sm:px-6 z-50 text-white bg-gradient-to-b from-black/80 to-transparent">
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           <div className="flex items-center gap-2">
             <SidebarTrigger className="-ml-1 text-white/70 hover:text-white" />
-            <Separator orientation="vertical" className="mr-2 data-vertical:h-4 data-vertical:self-auto bg-white/20" />
-            <Breadcrumb>
+            <Separator orientation="vertical" className="mr-2 data-vertical:h-4 data-vertical:self-auto bg-white/20 hidden sm:block" />
+            <Breadcrumb className="hidden sm:block">
               <BreadcrumbList>
                 <BreadcrumbItem>
                   <BreadcrumbPage className="font-semibold text-white">Catálogo</BreadcrumbPage>
@@ -878,12 +874,12 @@ export function MediaCatalog({ initialTorrents, userData }: MediaCatalogProps) {
             </Breadcrumb>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             {!selectedMedia ? (
-              <div className="flex w-fit flex-wrap gap-1.5 rounded-full bg-white/10 p-1 backdrop-blur-md border border-white/10">
+              <div className="flex w-fit flex-nowrap gap-1 sm:gap-1.5 rounded-full bg-white/10 p-1 backdrop-blur-md border border-white/10">
                 <button
                   onClick={() => setActiveFilter("all")}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                  className={`rounded-full px-3 py-1.5 sm:px-4 text-[10px] sm:text-xs font-semibold transition-all ${
                     activeFilter === "all" ? "bg-white text-black" : "text-white/70 hover:text-white hover:bg-white/10"
                   }`}
                 >
@@ -891,7 +887,7 @@ export function MediaCatalog({ initialTorrents, userData }: MediaCatalogProps) {
                 </button>
                 <button
                   onClick={() => setActiveFilter("movies")}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                  className={`rounded-full px-3 py-1.5 sm:px-4 text-[10px] sm:text-xs font-semibold transition-all ${
                     activeFilter === "movies" ? "bg-white text-black" : "text-white/70 hover:text-white hover:bg-white/10"
                   }`}
                 >
@@ -899,7 +895,7 @@ export function MediaCatalog({ initialTorrents, userData }: MediaCatalogProps) {
                 </button>
                 <button
                   onClick={() => setActiveFilter("series")}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                  className={`rounded-full px-3 py-1.5 sm:px-4 text-[10px] sm:text-xs font-semibold transition-all ${
                     activeFilter === "series" ? "bg-white text-black" : "text-white/70 hover:text-white hover:bg-white/10"
                   }`}
                 >

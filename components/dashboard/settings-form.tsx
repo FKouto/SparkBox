@@ -3,6 +3,13 @@
 import { useState, useEffect } from "react"
 import { TorBoxUserData } from "@/lib/types/torbox"
 import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 interface SettingsFormProps {
   userData: TorBoxUserData
@@ -131,9 +138,10 @@ export function SettingsForm({ userData }: SettingsFormProps) {
     setSelectedPlayer(savedPlayer)
   }, [])
 
-  const handleSavePlayer = () => {
-    if (selectedPlayer) {
-      localStorage.setItem("preferred_player", selectedPlayer)
+  const handleSelectPlayer = (value: string) => {
+    setSelectedPlayer(value)
+    if (value) {
+      localStorage.setItem("preferred_player", value)
     } else {
       localStorage.removeItem("preferred_player")
     }
@@ -316,76 +324,51 @@ export function SettingsForm({ userData }: SettingsFormProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {/* Opção: Nenhum */}
-          <button
-            type="button"
-            onClick={() => setSelectedPlayer("")}
-            className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all ${
-              selectedPlayer === ""
-                ? "border-primary/40 bg-primary/5 dark:bg-primary/10 ring-1 ring-primary/20"
-                : "border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700"
-            }`}
-          >
-            <div className="h-9 w-9 rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-lg shrink-0">🚫</div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-slate-800 dark:text-zinc-200">Nenhum</p>
-              <p className="text-[10px] text-muted-foreground">Não abrir em player externo</p>
-            </div>
-            {selectedPlayer === "" && (
-              <svg className="h-4 w-4 text-primary ml-auto shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-            )}
-          </button>
-
-          {EXTERNAL_PLAYERS.map((player) => (
-            <button
-              key={player.id}
-              type="button"
-              onClick={() => setSelectedPlayer(player.id)}
-              className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all ${
-                selectedPlayer === player.id
-                  ? "border-violet-500/40 bg-violet-500/5 dark:bg-violet-500/10 ring-1 ring-violet-500/20"
-                  : "border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700"
-              }`}
+        <div className="flex flex-col gap-3">
+          <div className="relative">
+            <Select
+              value={selectedPlayer || "none"}
+              onValueChange={(val) => handleSelectPlayer(val === "none" ? "" : val)}
             >
-              <div className={`h-9 w-9 rounded-lg flex items-center justify-center text-lg shrink-0 ${
-                selectedPlayer === player.id ? "bg-violet-500/10" : "bg-slate-100 dark:bg-zinc-800"
-              }`}>
-                {player.icon}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-slate-800 dark:text-zinc-200">{player.name}</p>
-                <p className="text-[10px] text-muted-foreground">{player.description}</p>
-              </div>
-              {selectedPlayer === player.id && (
-                <svg className="h-4 w-4 text-violet-500 ml-auto shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-              )}
-            </button>
-          ))}
+              <SelectTrigger className="w-full bg-slate-50 dark:bg-zinc-800/30 border border-slate-200 dark:border-zinc-800 rounded-xl px-4 py-6 text-sm focus:ring-violet-500/20 focus:border-violet-500 text-slate-800 dark:text-zinc-200 font-medium">
+                <SelectValue placeholder="Selecione um player" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl">
+                <SelectItem value="none" className="py-3 px-4 cursor-pointer focus:bg-slate-100 dark:focus:bg-zinc-800">
+                  <span className="flex items-center gap-2">
+                    <span className="text-lg">🚫</span>
+                    <span className="font-semibold text-slate-900 dark:text-zinc-100">Nenhum</span>
+                    <span className="text-xs text-muted-foreground hidden sm:inline ml-1">— Não abrir em player externo</span>
+                  </span>
+                </SelectItem>
+                {EXTERNAL_PLAYERS.map(player => (
+                  <SelectItem key={player.id} value={player.id} className="py-3 px-4 cursor-pointer focus:bg-slate-100 dark:focus:bg-zinc-800">
+                    <span className="flex items-center gap-2">
+                      <span className="text-lg">{player.icon}</span>
+                      <span className="font-semibold text-slate-900 dark:text-zinc-100">{player.name}</span>
+                      <span className="text-xs text-muted-foreground hidden sm:inline ml-1">— {player.platform}</span>
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {playerSaved && (
+            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold animate-in slide-in-from-top-1 fade-in duration-300">
+              ✓ Preferência salva automaticamente!
+            </span>
+          )}
         </div>
 
         {selectedPlayer && (
-          <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800">
+          <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800 mt-2">
             <p className="text-[10px] text-muted-foreground mb-1 font-semibold uppercase tracking-wider">Esquema de URL gerado</p>
             <code className="text-[10px] font-mono text-violet-600 dark:text-violet-400 break-all leading-relaxed">
               {currentPlayerSchemeExample.substring(0, 80)}{currentPlayerSchemeExample.length > 80 ? "..." : ""}
             </code>
           </div>
         )}
-
-        <Button
-          type="button"
-          onClick={handleSavePlayer}
-          className={`rounded-xl font-semibold py-2.5 text-xs w-fit transition-all ${
-            playerSaved ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "text-white"
-          }`}
-        >
-          {playerSaved ? "✓ Player Salvo!" : "Salvar Player"}
-        </Button>
       </div>
     </div>
   )
